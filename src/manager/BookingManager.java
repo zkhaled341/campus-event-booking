@@ -9,10 +9,9 @@ import java.util.*;
 
 public class BookingManager {
     private Map<String, Booking> bookings = new HashMap<>();
-    private UserManager usermanager;
-    private EventManager eventmanager;
-
-    private int booingCounter = 1;
+    private UserManager userManager;
+    private EventManager eventManager;
+    private int bookingCounter = 1;
 
 
 public BookingManager(UserManager userManager, EventManager eventManager){
@@ -46,7 +45,7 @@ public String createBooking(String userId, String eventId) {
     return "Booking successful: " + booking.getStatus();
 }
 public String cancelBooking(String bookingId){
-    Booking booking = new bookings.get(bookingId);
+    Booking booking = bookings.get(bookingId);
 
     if (booking == null) return "Booking not found.";
     if (booking.getStatus() == BookingStatus.CANCELLED)
