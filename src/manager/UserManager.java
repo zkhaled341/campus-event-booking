@@ -1,26 +1,26 @@
 package manager;
 
-import model.user.User;
-import java.util.ArrayList;
+import model.user.*;
+import java.util.*;
 
 public class UserManager {
+    // Map to store users for O(1) lookup by ID
+    private Map<String, User> users = new HashMap<>();
 
-    private ArrayList<User> users = new ArrayList<>();
-
-    public void addUser(User user){
-        users.add(user);
-    }
-
-    public User getUser(String userId){
-        for(User currentUser : users){
-            if(currentUser.getUserId().equals(userId)){
-                return currentUser;
-            }
+    public boolean addUser(User user) {
+        if (user == null || users.containsKey(user.getUserId())) {
+            return false;
         }
-        return null;
+        users.put(user.getUserId(), user);
+        return true;
     }
 
-    public ArrayList<User> getAllUsers(){
-        return users;
+    // THIS IS THE METHOD YOUR ERROR IS LOOKING FOR
+    public User getUserById(String userId) {
+        return users.get(userId);
+    }
+
+    public Collection<User> getAllUsers() {
+        return users.values();
     }
 }

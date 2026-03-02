@@ -9,4 +9,11 @@ public class Concert extends Event {
     }
 
     public String getAgeRestriction() { return ageRestriction; }
+    public void setAgeRestriction(String ageRestriction) { this.ageRestriction = ageRestriction; }
+
+    @Override
+    public String toString() {
+        return String.format("Concert | ID: %s | Title: %s | Capacity: %d | Status: %s | Age: %s",
+                eventId, title, capacity, status, ageRestriction);
+    }
 }

@@ -9,4 +9,11 @@ public class Workshop extends Event {
     }
 
     public String getTopic() { return topic; }
+    public void setTopic(String topic) { this.topic = topic; }
+
+    @Override
+    public String toString() {
+        return String.format("Workshop | ID: %s | Title: %s | Topic: %s | Status: %s",
+                eventId, title, topic, status);
+    }
 }

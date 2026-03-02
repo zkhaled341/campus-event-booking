@@ -1,147 +1,102 @@
 package manager;
 
-import model.user.User;
 import model.event.Event;
-import model.booking.Booking;
-import model.booking.BookingStatus;
+import model.user.User;
+import model.user.Student;
+import model.user.Staff;
+import model.user.Guest;
+import java.util.List;
 
-import java.util.*;
-
+/**
+ * BookingManager handles the logic for reservations, waitlists, and user limits.
+ * Integrates logic with Ivan's EventManager.
+ */
 public class BookingManager {
-    private Map<String, Booking> bookings = new HashMap<>();
     private UserManager userManager;
     private EventManager eventManager;
-    private int bookingCounter = 1;
 
-
-public BookingManager(UserManager userManager, EventManager eventManager){
-    this.userManager = userManager;
-    this.eventManager = eventManager;
-}
-
-public String createBooking(String userId, String eventId) {
-    User user = userManager.getUser(userId);
-    Event event = eventManager.getEvent(eventId);
-
-    if (user == null) return "User not found.";
-    if (event == null) return "Event not found.";
-
-    if (event.getStatus().name().equals("CANCELLED")) return "Event is cancelled.";
-    if (hasDuplicateBooking(userId, eventId)) return "User already booked this event.";
-    if (getActiveBookingCount(userId) >= user.getMaxBookings()) return "User exceeded booking limit.";
-
-    String bookingId = "B" + bookingCounter++;
-    Booking booking;
-
-    if (event.getConfirmedUsers().size() < event.getCapacity()) {
-        event.getConfirmedUsers().add(userId);
-        booking = new Booking(bookingId, userId, eventId, BookingStatus.CONFIRMED);
-    }else{
-        event.getWaitlist().add(userId);
-        booking = new Booking(bookingId, userId, eventId, BookingStatus.WAITLISTED);
+    public BookingManager(UserManager userManager, EventManager eventManager) {
+        this.userManager = userManager;
+        this.eventManager = eventManager;
     }
 
-    bookings.put(bookingId, booking);
-    return "Booking successful: " + booking.getStatus();
-}
-public String cancelBooking(String bookingId){
-    Booking booking = bookings.get(bookingId);
+    public String createBooking(String userId, String eventId) {
+        User user = userManager.getUserById(userId);
+        Event event = eventManager.getEventById(eventId);
 
-    if (booking == null) return "Booking not found.";
-    if (booking.getStatus() == BookingStatus.CANCELLED)
-        return "Booking already cancelled.";
+        if (user == null || event == null) {
+            return "Error: User or Event not found.";
+        }
 
-        Event event = eventManager.getEvent(booking.getEventId());
-    String userId = booking.getUserId();
+        if (event.getStatus().equalsIgnoreCase("Cancelled")) {
+            return "Error: Cannot book a cancelled event.";
+        }
 
-    if (booking.getStatus() == BookingStatus.CONFIRMED) {
-        event.getConfirmedUsers().remove(userId);
-        booking.setStatus(BookingStatus.CANCELLED);
-        promoteWaitlistedUser(event);
-        return "Confirmed booking cancelled. Promotion checked.";
-    }
-    if (booking.getStatus() == BookingStatus.WAITLISTED) {
+        // 1. Check User Booking Limits (Phase 1 Requirement)
+        int activeBookings = getActiveBookingCount(userId);
+        if (user instanceof Student && activeBookings >= 3) {
+            return "Error: Students are limited to 3 active bookings.";
+        } else if (user instanceof Staff && activeBookings >= 5) {
+            return "Error: Staff are limited to 5 active bookings.";
+        } else if (user instanceof Guest && activeBookings >= 1) {
+            return "Error: Guests are limited to 1 active booking.";
+        }
 
-        // Remove user from waitlist queue
-        event.getWaitlist().remove(userId);
-
-        booking.setStatus(BookingStatus.CANCELLED);
-
-        return "Waitlisted booking cancelled.";
-    }
-
-    return "Cancellation complete.";
-}
-
-    private void promoteWaitlistedUser(Event event) {
-
-        // If waitlist not empty
-        if (!event.getWaitlist().isEmpty()) {
-
-            // Remove first person from waitlist
-            String promotedUserId = event.getWaitlist().poll();
-
-            // Add them to confirmed list
-            event.getConfirmedUsers().add(promotedUserId);
-
-            // Find their booking and update status
-            for (Booking b : bookings.values()) {
-                if (b.getUserId().equals(promotedUserId)
-                        && b.getEventId().equals(event.getEventId())
-                        && b.getStatus() == BookingStatus.WAITLISTED) {
-
-                    b.setStatus(BookingStatus.CONFIRMED);
-                    break;
-                }
+        // 2. Check Capacity and use Ivan's new list names
+        if (event.getConfirmedUserIds().size() < event.getCapacity()) {
+            if (!event.getConfirmedUserIds().contains(userId)) {
+                event.getConfirmedUserIds().add(userId);
+                return "SUCCESS: Booking Confirmed for " + user.getName();
             }
-
-            System.out.println("User " + promotedUserId + " promoted to confirmed.");
+            return "Error: User already has a confirmed booking.";
+        } else {
+            // Add to Waitlist
+            if (!event.getWaitlistUserIds().contains(userId)) {
+                event.getWaitlistUserIds().add(userId);
+                return "WAITLISTED: Event is full. You are on the waitlist.";
+            }
+            return "Error: User is already on the waitlist.";
         }
     }
 
-    // ======================================================
-    // HELPER METHODS
-    // ======================================================
+    public String cancelBooking(String userId, String eventId) {
+        Event event = eventManager.getEventById(eventId);
+        if (event == null) return "Error: Event not found.";
 
-    /*
-     * Checks if user already has an active booking
-     * (not cancelled) for the same event.
-     */
-    private boolean hasDuplicateBooking(String userId, String eventId) {
+        boolean removed = false;
 
-        for (Booking b : bookings.values()) {
-            if (b.getUserId().equals(userId)
-                    && b.getEventId().equals(eventId)
-                    && b.getStatus() != BookingStatus.CANCELLED) {
-                return true;
-            }
+        // Try to remove from Confirmed
+        if (event.getConfirmedUserIds().remove(userId)) {
+            removed = true;
+            // Phase 1 Requirement: Automatic Promotion
+            promoteFromWaitlist(event);
+        } else {
+            // Try to remove from Waitlist
+            removed = event.getWaitlistUserIds().remove(userId);
         }
-        return false;
+
+        return removed ? "Booking cancelled successfully." : "Error: No booking found for this user.";
     }
 
-    /*
-     * Counts how many CONFIRMED bookings
-     * the user currently has.
-     */
+    private void promoteFromWaitlist(Event event) {
+        // If there is space and people waiting...
+        if (event.getConfirmedUserIds().size() < event.getCapacity() && !event.getWaitlistUserIds().isEmpty()) {
+            // .poll() gets and removes the head of the Queue
+            String nextUserId = ((java.util.Queue<String>) event.getWaitlistUserIds()).poll();
+            if (nextUserId != null) {
+                event.getConfirmedUserIds().add(nextUserId);
+                System.out.println("Waitlist Promotion: " + nextUserId + " is now Confirmed.");
+            }
+        }
+    }
+
     private int getActiveBookingCount(String userId) {
-
         int count = 0;
-
-        for (Booking b : bookings.values()) {
-            if (b.getUserId().equals(userId)
-                    && b.getStatus() == BookingStatus.CONFIRMED) {
+        for (Event e : eventManager.getAllEvents()) {
+            if (e.getConfirmedUserIds().contains(userId) || e.getWaitlistUserIds().contains(userId)) {
                 count++;
             }
         }
-
         return count;
     }
-
-    /*
-     * Returns all bookings (useful for debugging or viewing).
-     */
-    public Collection<Booking> getAllBookings() {
-        return bookings.values();
-    }
-
 }

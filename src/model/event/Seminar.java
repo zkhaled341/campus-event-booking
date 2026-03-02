@@ -9,4 +9,11 @@ public class Seminar extends Event {
     }
 
     public String getSpeakerName() { return speakerName; }
+    public void setSpeakerName(String speakerName) { this.speakerName = speakerName; }
+
+    @Override
+    public String toString() {
+        return String.format("Seminar | ID: %s | Title: %s | Capacity: %d | Status: %s | Speaker: %s",
+                eventId, title, capacity, status, speakerName);
+    }
 }

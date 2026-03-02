@@ -1,18 +1,17 @@
 package model.event;
 
-import model.booking.EventStatus;
 import java.util.*;
 
 public abstract class Event {
-    private String eventId;
-    private String title;
-    private String dateTime;
-    private String location;
-    private int capacity;
-    private EventStatus status;
+    protected String eventId;
+    protected String title;
+    protected String dateTime;
+    protected String location;
+    protected int capacity;
+    protected String status; // "Active" or "Cancelled"
 
-    private List<String> confirmedUsers = new ArrayList<>();
-    private Queue<String> waitlist = new LinkedList<>();
+    protected List<String> confirmedUserIds = new ArrayList<>();
+    protected Queue<String> waitlistUserIds = new LinkedList<>();
 
     public Event(String eventId, String title, String dateTime, String location, int capacity) {
         this.eventId = eventId;
@@ -20,18 +19,23 @@ public abstract class Event {
         this.dateTime = dateTime;
         this.location = location;
         this.capacity = capacity;
-        this.status = EventStatus.ACTIVE;
+        this.status = "Active";
     }
 
-    // Getters
+    // Getters and Setters for logic
     public String getEventId() { return eventId; }
     public String getTitle() { return title; }
-    public String getDateTime() { return dateTime; }
-    public String getLocation() { return location; }
+    public String getStatus() { return status; }
     public int getCapacity() { return capacity; }
-    public EventStatus getStatus() { return status; }
-    public List<String> getConfirmedUsers() { return confirmedUsers; }
-    public Queue<String> getWaitlist() { return waitlist; }
+    public List<String> getConfirmedUserIds() { return confirmedUserIds; }
+    public Queue<String> getWaitlistUserIds() { return waitlistUserIds; }
 
-    public void setStatus(EventStatus status) { this.status = status; }
+    public void setStatus(String status) { this.status = status; }
+    public void setTitle(String title) { this.title = title; }
+    public void setDateTime(String dt) { this.dateTime = dt; }
+    public void setLocation(String loc) { this.location = loc; }
+    public void setCapacity(int cap) { this.capacity = cap; }
+
+    @Override
+    public abstract String toString();
 }
