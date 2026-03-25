@@ -1,79 +1,45 @@
 package model.booking;
 
-/**
- * Booking
- * --------
- * Represents a reservation made by a user for a specific event.
- *
- * This class is a simple data model (POJO) that stores:
- * - bookingId (unique identifier)
- * - userId (who made the booking)
- * - eventId (which event was booked)
- * - status (CONFIRMED, WAITLISTED, CANCELLED)
- */
+import java.time.LocalDateTime;
+
 public class Booking {
 
-    //Unique ID for this booking (ex: B1, B2, etc.)
     private String bookingId;
-
-    //ID of the user who made the booking
     private String userId;
-
-    //ID of the event being booked
     private String eventId;
-
-    //Current booking status (enum type)
     private BookingStatus status;
+    private LocalDateTime createdAt;
 
-    /**
-     * Constructor
-     * Creates a new Booking object with all required information.
-     */
-    public Booking(String bookingId, String userId, String eventId, BookingStatus status){
+    public Booking(String bookingId, String userId, String eventId, BookingStatus status) {
         this.bookingId = bookingId;
         this.userId = userId;
         this.eventId = eventId;
         this.status = status;
+        this.createdAt = LocalDateTime.now();
     }
 
-    //Returns the unique booking ID.
-    public String getBookingId(){
-        return bookingId;
+    // Full constructor for loading from CSV
+    public Booking(String bookingId, String userId, String eventId,
+                   BookingStatus status, LocalDateTime createdAt) {
+        this.bookingId = bookingId;
+        this.userId = userId;
+        this.eventId = eventId;
+        this.status = status;
+        this.createdAt = createdAt;
     }
 
-    //Returns the ID of the user who made the booking.
-    public String getUserId(){
-        return userId;
-    }
+    public String getBookingId() { return bookingId; }
+    public String getUserId() { return userId; }
+    public String getEventId() { return eventId; }
+    public BookingStatus getStatus() { return status; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
 
-    //Returns the ID of the event associated with this booking.
-     public String getEventId(){
-        return eventId;
-    }
-
-    //Returns the current booking status.
-    public BookingStatus getStatus(){
-        return status;
-    }
-
-    /**
-     * Updates the booking status.
-     * Used when:
-     * - Cancelling a booking
-     * - Promoting from waitlist to confirmed
-     */
-    public void setStatus(BookingStatus status){
+    public void setStatus(BookingStatus status) {
         this.status = status;
     }
 
-    /**
-     * toString()
-     * ----------
-     * Provides a readable representation of the booking.
-     * Useful for debugging and console output.
-     */
     @Override
-    public String toString(){
+    public String toString() {
         return bookingId + " | " + userId + " | " + eventId + " | " + status;
     }
 }

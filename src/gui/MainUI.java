@@ -12,6 +12,7 @@ import javafx.scene.layout.HBox;
 import manager.BookingManager;
 import manager.EventManager;
 import manager.UserManager;
+import manager.FileManager;
 
 import model.user.*;
 import model.event.*;
@@ -240,6 +241,23 @@ public class MainUI extends Application {
         root.getChildren().add(1, new HBox(10, searchField, searchButton, loadDataButton));
 
         // ---------- WINDOW ----------
+
+        Button saveButton = new Button("Save Data");
+        Button loadButton = new Button("Load Data");
+
+        saveButton.setOnAction(e -> {
+            FileManager.saveUsers(userManager.getAllUsers(), "users.csv");
+            FileManager.saveBookings(bookingManager.getBookings(), "bookings.csv");
+            logArea.appendText("Saved.\n");
+        });
+
+        loadButton.setOnAction(e -> {
+            FileManager.loadUsers("users.csv", userManager);
+            FileManager.loadBookings("bookings.csv", bookingManager, eventManager);
+            logArea.appendText("Loaded.\n");
+        });
+
+        root.getChildren().add(new HBox(10, saveButton, loadButton));
 
         Scene scene = new Scene(root, 1000, 600);
         stage.setTitle("Campus Event Booking System - Phase 1");
