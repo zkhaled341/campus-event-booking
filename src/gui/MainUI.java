@@ -11,7 +11,18 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+// ⭐ ADDED IMPORTS
+import javafx.scene.control.TextArea;
+import javafx.scene.control.ListView;
+import manager.BookingManager;
+import model.event.Event;
+import model.booking.Booking;
+
 public class MainUI extends Application {
+
+    // ⭐ ADDED FIELDS
+    private TextArea logArea = new TextArea();
+    private BookingManager bookingManager = new BookingManager();
 
     @Override
     public void start(Stage stage) {
@@ -90,7 +101,6 @@ public class MainUI extends Application {
         grid.add(bookingEventIdField, 1, row);
         grid.add(bookEventButton, 2, row++);
 
-
         Label cancelSectionLabel = new Label("Cancel Booking");
 
         TextField cancelBookingIdField = new TextField();
@@ -117,13 +127,60 @@ public class MainUI extends Application {
         addEventButton.setOnAction(e -> System.out.println("Add Event clicked"));
         bookEventButton.setOnAction(e -> System.out.println("Book Event clicked"));
         cancelBookingButton.setOnAction(e -> System.out.println("Cancel Booking clicked"));
-        viewRosterButton.setOnAction(e -> System.out.println("View Roster clicked"));
 
-        root.getChildren().add(grid);
+        // ⭐ ADDED: View roster logic
+        viewRosterButton.setOnAction(e -> {
+            String eventId = rosterEventIdField.getText().trim();
+            Event event = bookingManager.getEvent(eventId);
+
+            if (event == null) {
+                logArea.appendText("ERROR: Event not found: " + eventId + "\n");
+                return;
+            }
+
+            showEventRoster(event);
+        });
+
+        // ⭐ ADDED: Add log area to UI
+        root.getChildren().addAll(grid, new Label("System Log:"), logArea);
+
+        // ⭐ ADDED: Promotion callback
+        bookingManager.setPromotionCallback(msg -> {
+            logArea.appendText(msg + "\n");
+        });
 
         Scene scene = new Scene(root, 1150, 450);
         stage.setTitle("Campus Event Booking System");
         stage.setScene(scene);
+        stage.show();
+    }
+
+    // ⭐ ADDED: Roster window
+    private void showEventRoster(Event event) {
+        Stage stage = new Stage();
+        VBox root = new VBox(10);
+
+        Label confirmedLabel = new Label("Confirmed Users:");
+        ListView<String> confirmedList = new ListView<>();
+        for (Booking b : event.getConfirmedBookings()) {
+            confirmedList.getItems().add(b.getUserId());
+        }
+
+        Label waitlistLabel = new Label("Waitlisted Users (FIFO):");
+        ListView<String> waitlistList = new ListView<>();
+        for (Booking b : event.getWaitlist()) {
+            waitlistList.getItems().add(b.getUserId());
+        }
+
+        root.getChildren().addAll(
+                confirmedLabel, confirmedList,
+                waitlistLabel, waitlistList,
+                new Label("System Log:"),
+                logArea
+        );
+
+        stage.setScene(new Scene(root, 400, 500));
+        stage.setTitle("Event Roster");
         stage.show();
     }
 }
