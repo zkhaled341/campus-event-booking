@@ -6,6 +6,14 @@ import model.booking.*;
 import java.util.HashMap;
 import java.util.Map;
 
+import java.util.Map;
+import java.util.HashMap;
+import java.util.function.Consumer;
+
+import model.booking.Booking;
+import model.booking.BookingStatus;
+import model.event.Event;
+
 public class BookingManager {
 
     private Map<String, Booking> bookings = new HashMap<>();
@@ -58,6 +66,19 @@ public class BookingManager {
             event.getWaitlistUserIds().add(userId);
             return "WAITLISTED (" + bookingId + ")";
         }
+    }
+
+    private Consumer<String> promotionCallback;
+
+    // Store events here
+    private Map<String, Event> eventMap = new HashMap<>();
+
+    public void setPromotionCallback(Consumer<String> callback) {
+        this.promotionCallback = callback;
+    }
+
+    public Event getEvent(String eventId) {
+        return eventMap.get(eventId);
     }
 
     // THIS IS THE ONLY VERSION OF CANCELBOOKING YOU NEED
