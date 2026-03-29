@@ -1,6 +1,12 @@
 package model.event;
-
+import model.booking.Booking;
 import java.util.*;
+import java.util.List;
+import java.util.ArrayList;
+import java.util.Queue;
+import java.util.LinkedList;
+
+
 
 public abstract class Event {
     protected String eventId;
@@ -12,6 +18,7 @@ public abstract class Event {
 
     protected List<String> confirmedUserIds = new ArrayList<>();
     protected Queue<String> waitlistUserIds = new LinkedList<>();
+
 
     public Event(String eventId, String title, String dateTime, String location, int capacity) {
         this.eventId = eventId;
@@ -30,11 +37,13 @@ public abstract class Event {
     public List<String> getConfirmedUserIds() { return confirmedUserIds; }
     public Queue<String> getWaitlistUserIds() { return waitlistUserIds; }
 
+
     public void setStatus(String status) { this.status = status; }
     public void setTitle(String title) { this.title = title; }
     public void setDateTime(String dt) { this.dateTime = dt; }
     public void setLocation(String loc) { this.location = loc; }
     public void setCapacity(int cap) { this.capacity = cap; }
+
 
     @Override
     public abstract String toString();
