@@ -157,4 +157,28 @@ public class EventManager {
     public Event getEvent(String eventId) {
         return getEventById(eventId);
     }
+
+    /**
+     * Generates a full roster for a specific event ID using User IDs.
+     */
+    public String getEventRosterReport(String eventId) {
+        Event e = events.get(eventId);
+        if (e == null) return "Error: Event " + eventId + " not found.\n";
+
+        StringBuilder sb = new StringBuilder("=== Roster: " + e.getTitle() + " ===\n");
+        sb.append("Confirmed (").append(e.getConfirmedUserIds().size()).append("):\n");
+
+        // Iterating through the List<String> of User IDs
+        for (String uId : e.getConfirmedUserIds()) {
+            sb.append("  - ").append(uId).append("\n");
+        }
+
+        sb.append("\nWaitlist (").append(e.getWaitlistUserIds().size()).append("):\n");
+        // Iterating through the Queue<String> of User IDs
+        for (String uId : e.getWaitlistUserIds()) {
+            sb.append("  - ").append(uId).append("\n");
+        }
+
+        return sb.toString() + "\n";
+    }
 }

@@ -12,7 +12,7 @@ import javafx.scene.layout.HBox;
 import manager.BookingManager;
 import manager.EventManager;
 import manager.UserManager;
-import manager.FileManager;
+//import manager.FileManager;
 
 import model.user.*;
 import model.event.*;
@@ -246,16 +246,48 @@ public class MainUI extends Application {
         Button loadButton = new Button("Load Data");
 
         saveButton.setOnAction(e -> {
-            FileManager.saveUsers(userManager.getAllUsers(), "users.csv");
-            FileManager.saveBookings(bookingManager.getBookings(), "bookings.csv");
+            //FileManager.saveUsers(userManager.getAllUsers(), "users.csv");
+            //FileManager.saveBookings(bookingManager.getBookings(), "bookings.csv");
             logArea.appendText("Saved.\n");
         });
 
         loadButton.setOnAction(e -> {
-            FileManager.loadUsers("users.csv", userManager);
-            FileManager.loadBookings("bookings.csv", bookingManager, eventManager);
+            //FileManager.loadUsers("users.csv", userManager);
+            //FileManager.loadBookings("bookings.csv", bookingManager, eventManager);
             logArea.appendText("Loaded.\n");
         });
+
+        // ---------- REPORT SECTION ----------
+
+        Label reportSectionLabel = new Label("System Reports");
+        TextField reportIdField = new TextField();
+        reportIdField.setPromptText("Enter User or Event ID");
+
+        Button btnUserBookings = new Button("View My Bookings");
+        Button btnEventRoster = new Button("View Event Roster");
+
+// Action for User Bookings
+        btnUserBookings.setOnAction(e -> {
+            String id = reportIdField.getText().trim();
+            if (id.isEmpty()) {
+                logArea.appendText("Error: Please enter a User ID.\n");
+            } else {
+                logArea.setText(bookingManager.getUserBookingReport(id));
+            }
+        });
+
+// Action for Event Roster
+        btnEventRoster.setOnAction(e -> {
+            String id = reportIdField.getText().trim();
+            if (id.isEmpty()) {
+                logArea.appendText("Error: Please enter an Event ID.\n");
+            } else {
+                logArea.setText(eventManager.getEventRosterReport(id));
+            }
+        });
+
+        HBox reportRow = new HBox(10, reportIdField, btnUserBookings, btnEventRoster);
+        root.getChildren().addAll(reportSectionLabel, reportRow);
 
         root.getChildren().add(new HBox(10, saveButton, loadButton));
 

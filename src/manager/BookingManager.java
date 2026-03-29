@@ -140,4 +140,25 @@ public class BookingManager {
     public Map<String, Booking> getBookings() {
         return bookings;
     }
+
+    /**
+     * Searches the central bookings map to find every event a specific user has joined.
+     * This matches your BookingManager's use of Map<String, Booking>.
+     */
+    public String getUserBookingReport(String userId) {
+        StringBuilder sb = new StringBuilder("=== Bookings for User: " + userId + " ===\n");
+        boolean found = false;
+
+        for (model.booking.Booking b : bookings.values()) {
+            if (b.getUserId().equalsIgnoreCase(userId)) {
+                sb.append("Event: ").append(b.getEventId())
+                        .append(" | Status: ").append(b.getStatus())
+                        .append("\n");
+                found = true;
+            }
+        }
+
+        if (!found) return "No bookings found for User ID: " + userId + "\n";
+        return sb.toString();
+    }
 }
