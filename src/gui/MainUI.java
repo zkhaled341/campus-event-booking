@@ -4,20 +4,12 @@ import javafx.application.Application;
 import javafx.geometry.Insets;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.VBox;
+import javafx.scene.layout.*;
 import javafx.stage.Stage;
-import javafx.scene.layout.HBox;
 
-import manager.BookingManager;
-import manager.EventManager;
-import manager.UserManager;
-//import manager.FileManager;
-
+import manager.*;
 import model.user.*;
 import model.event.*;
-
-import java.util.List;
 
 public class MainUI extends Application {
 
@@ -28,272 +20,192 @@ public class MainUI extends Application {
     @Override
     public void start(Stage stage) {
 
-        VBox root = new VBox(20);
-        root.setPadding(new Insets(20));
+        VBox root = new VBox(15);
+        root.setPadding(new Insets(15));
 
         GridPane grid = new GridPane();
         grid.setHgap(10);
-        grid.setVgap(12);
+        grid.setVgap(10);
 
         int row = 0;
-
-        // ---------- USER SECTION ----------
-
-        Label userSectionLabel = new Label("Add User");
-
-        TextField userIdField = new TextField(); userIdField.setPromptText("User ID");
-        TextField userNameField = new TextField(); userNameField.setPromptText("Name");
-        TextField userEmailField = new TextField(); userEmailField.setPromptText("Email");
-
-        ComboBox<String> userTypeCombo = new ComboBox<>();
-        userTypeCombo.getItems().addAll("Student", "Staff", "Guest");
-        userTypeCombo.setPromptText("User Type");
-
-        Button addUserButton = new Button("Add User");
-
-        grid.add(userSectionLabel, 0, row++);
-        grid.add(userIdField, 0, row);
-        grid.add(userNameField, 1, row);
-        grid.add(userEmailField, 2, row);
-        grid.add(userTypeCombo, 3, row);
-        grid.add(addUserButton, 4, row++);
-
-        // ---------- EVENT SECTION ----------
-
-        Label eventSectionLabel = new Label("Add Event (Type 'Workshop', 'Seminar' or 'Concert' in title)");
-
-        TextField eventIdField = new TextField(); eventIdField.setPromptText("Event ID");
-        TextField eventTitleField = new TextField(); eventTitleField.setPromptText("Title");
-        TextField eventDateTimeField = new TextField(); eventDateTimeField.setPromptText("Date / Time");
-        TextField eventLocationField = new TextField(); eventLocationField.setPromptText("Location");
-        TextField eventCapacityField = new TextField(); eventCapacityField.setPromptText("Capacity");
-
-        Button addEventButton = new Button("Add Event");
-
-        grid.add(eventSectionLabel, 0, row++);
-        grid.add(eventIdField, 0, row);
-        grid.add(eventTitleField, 1, row);
-        grid.add(eventDateTimeField, 2, row);
-        grid.add(eventLocationField, 3, row);
-        grid.add(eventCapacityField, 4, row);
-        grid.add(addEventButton, 5, row++);
-
-        // ---------- BOOK EVENT SECTION ----------
-
-        Label bookingSectionLabel = new Label("Book Event");
-
-        TextField bookingUserIdField = new TextField(); bookingUserIdField.setPromptText("User ID");
-        TextField bookingEventIdField = new TextField(); bookingEventIdField.setPromptText("Event ID");
-
-        Button bookEventButton = new Button("Book Event");
-
-        grid.add(bookingSectionLabel, 0, row++);
-        grid.add(bookingUserIdField, 0, row);
-        grid.add(bookingEventIdField, 1, row);
-        grid.add(bookEventButton, 2, row++);
-
-        // ---------- CANCEL BOOKING SECTION (NEW FEATURE) ----------
-
-        Label cancelSectionLabel = new Label("Cancel Booking");
-
-        TextField cancelUserIdField = new TextField(); cancelUserIdField.setPromptText("User ID");
-        TextField cancelEventIdField = new TextField(); cancelEventIdField.setPromptText("Event ID");
-
-        Button cancelBookingButton = new Button("Cancel Booking");
-
-        grid.add(cancelSectionLabel, 0, row++);
-        grid.add(cancelUserIdField, 0, row);
-        grid.add(cancelEventIdField, 1, row);
-        grid.add(cancelBookingButton, 2, row++);
-
-        // ---------- SYSTEM LOG ----------
 
         TextArea logArea = new TextArea();
         logArea.setEditable(false);
         logArea.setPrefHeight(200);
 
-        root.getChildren().addAll(grid, new Label("System Log:"), logArea);
+        bookingManager.setPromotionCallback(msg -> logArea.appendText(msg + "\n"));
 
-        // ---------- ADD USER LOGIC ----------
+        // ================= USER =================
+        Label userHeader = new Label("=== ADD USER ===");
 
-        addUserButton.setOnAction(e -> {
+        TextField userId = new TextField(); userId.setPromptText("User ID");
+        TextField userName = new TextField(); userName.setPromptText("Name");
+        TextField userEmail = new TextField(); userEmail.setPromptText("Email");
 
-            String id = userIdField.getText();
-            String name = userNameField.getText();
-            String email = userEmailField.getText();
-            String type = userTypeCombo.getValue();
+        ComboBox<String> userType = new ComboBox<>();
+        userType.getItems().addAll("Student", "Staff", "Guest");
+        userType.setPromptText("User Type");
 
-            if(id.isEmpty() || name.isEmpty() || email.isEmpty() || type == null){
-                logArea.appendText("Error: Please fill all user fields.\n");
-                return;
-            }
+        Button addUser = new Button("Add User");
 
-            User newUser = switch (type) {
-                case "Student" -> new Student(id, name, email);
-                case "Staff" -> new Staff(id, name, email);
-                default -> new Guest(id, name, email);
-            };
+        grid.add(userHeader, 0, row++);
+        grid.add(userId, 0, row);
+        grid.add(userName, 1, row);
+        grid.add(userEmail, 2, row);
+        grid.add(userType, 3, row);
+        grid.add(addUser, 4, row++);
 
-            boolean added = userManager.addUser(newUser);
+        // ================= EVENT =================
+        Label eventHeader = new Label("=== ADD EVENT (Title must contain Workshop / Seminar / Concert) ===");
 
-            if(added){
-                logArea.appendText("User Added: " + name + " (" + type + ")\n");
-            } else {
-                logArea.appendText("Error: User ID already exists.\n");
-            }
+        TextField eId = new TextField(); eId.setPromptText("Event ID");
+        TextField eTitle = new TextField(); eTitle.setPromptText("Title");
+        TextField eDate = new TextField(); eDate.setPromptText("Date");
+        TextField eLoc = new TextField(); eLoc.setPromptText("Location");
+        TextField eCap = new TextField(); eCap.setPromptText("Capacity");
+        TextField eExtra = new TextField(); eExtra.setPromptText("Topic / Speaker / Age");
+
+        Button addEvent = new Button("Add Event");
+
+        grid.add(eventHeader, 0, row++);
+        grid.add(eId, 0, row);
+        grid.add(eTitle, 1, row);
+        grid.add(eDate, 2, row);
+        grid.add(eLoc, 3, row);
+        grid.add(eCap, 4, row);
+        grid.add(eExtra, 5, row);
+        grid.add(addEvent, 6, row++);
+
+        // ================= UPDATE EVENT =================
+        Label updateHeader = new Label("=== UPDATE EVENT ===");
+
+        TextField uId = new TextField(); uId.setPromptText("Event ID");
+        TextField uTitle = new TextField(); uTitle.setPromptText("New Title");
+        TextField uDate = new TextField(); uDate.setPromptText("New Date");
+        TextField uLoc = new TextField(); uLoc.setPromptText("New Location");
+        TextField uCap = new TextField(); uCap.setPromptText("New Capacity");
+        TextField uExtra = new TextField(); uExtra.setPromptText("New Topic / Speaker / Age");
+
+        Button updateBtn = new Button("Update Event");
+
+        grid.add(updateHeader, 0, row++);
+        grid.add(uId, 0, row);
+        grid.add(uTitle, 1, row);
+        grid.add(uDate, 2, row);
+        grid.add(uLoc, 3, row);
+        grid.add(uCap, 4, row);
+        grid.add(uExtra, 5, row);
+        grid.add(updateBtn, 6, row++);
+
+        // ================= BOOK =================
+        Label bookHeader = new Label("=== BOOK EVENT ===");
+
+        TextField bUser = new TextField(); bUser.setPromptText("User ID");
+        TextField bEvent = new TextField(); bEvent.setPromptText("Event ID");
+
+        Button bookBtn = new Button("Book");
+
+        grid.add(bookHeader, 0, row++);
+        grid.add(bUser, 0, row);
+        grid.add(bEvent, 1, row);
+        grid.add(bookBtn, 2, row++);
+
+        // ================= CANCEL =================
+        Label cancelHeader = new Label("=== CANCEL BOOKING ===");
+
+        TextField cUser = new TextField(); cUser.setPromptText("User ID");
+        TextField cEvent = new TextField(); cEvent.setPromptText("Event ID");
+
+        Button cancelBtn = new Button("Cancel");
+
+        grid.add(cancelHeader, 0, row++);
+        grid.add(cUser, 0, row);
+        grid.add(cEvent, 1, row);
+        grid.add(cancelBtn, 2, row++);
+
+        // ================= LIST =================
+        Button listUsers = new Button("List Users");
+        Button listEvents = new Button("List Events");
+
+        listUsers.setOnAction(e -> {
+            logArea.appendText("=== USERS ===\n");
+            for (User u : userManager.getAllUsers()) logArea.appendText(u + "\n");
         });
 
-        // ---------- ADD EVENT LOGIC ----------
-
-        addEventButton.setOnAction(e -> {
-
-            try{
-
-                String id = eventIdField.getText();
-                String title = eventTitleField.getText();
-                String dt = eventDateTimeField.getText();
-                String loc = eventLocationField.getText();
-                int cap = Integer.parseInt(eventCapacityField.getText());
-
-                if(id.isEmpty() || title.isEmpty() || dt.isEmpty() || loc.isEmpty()){
-                    logArea.appendText("Error: Please fill all event fields.\n");
-                    return;
-                }
-
-                Event newEvent;
-
-                if(title.toLowerCase().contains("workshop")){
-                    newEvent = new Workshop(id, title, dt, loc, cap, "General Topic");
-                }
-                else if(title.toLowerCase().contains("seminar")){
-                    newEvent = new Seminar(id, title, dt, loc, cap, "Guest Speaker");
-                }
-                else{
-                    newEvent = new Concert(id, title, dt, loc, cap, "All Ages");
-                }
-
-                boolean added = eventManager.addEvent(newEvent);
-
-                if(added){
-                    logArea.appendText("Event Created: " + title + "\n");
-                } else {
-                    logArea.appendText("Error: Event ID already exists.\n");
-                }
-
-            }catch(NumberFormatException ex){
-                logArea.appendText("Error: Capacity must be a number.\n");
-            }
-
+        listEvents.setOnAction(e -> {
+            logArea.appendText("=== EVENTS ===\n");
+            for (Event ev : eventManager.getAllEvents()) logArea.appendText(ev + "\n");
         });
 
-        // ---------- BOOK EVENT ----------
-
-        bookEventButton.setOnAction(e -> {
-
-            String result = bookingManager.createBooking(
-                    bookingUserIdField.getText(),
-                    bookingEventIdField.getText()
-            );
-
-            logArea.appendText(result + "\n");
-
-        });
-
-        // ---------- CANCEL BOOKING ----------
-
-        cancelBookingButton.setOnAction(e -> {
-
-            String result = bookingManager.cancelBooking(
-                    cancelUserIdField.getText(),
-                    cancelEventIdField.getText()
-            );
-
-            logArea.appendText(result + "\n");
-
-        });
-
-        // ---------- SEARCH + CSV ----------
-
+        // ================= SEARCH (MOVED DOWN) =================
         TextField searchField = new TextField();
-        searchField.setPromptText("Search Events by Title...");
+        searchField.setPromptText("Enter User ID or Event ID");
 
-        Button searchButton = new Button("Search");
+        Button searchUserBtn = new Button("Search User");
+        Button searchEventBtn = new Button("Search Event");
 
-        searchButton.setOnAction(e -> {
-
-            List<Event> results = eventManager.searchByTitle(searchField.getText());
-
-            logArea.appendText("--- Search Results ---\n");
-
-            for(Event ev : results){
-                logArea.appendText(ev.toString() + "\n");
-            }
-
+        searchUserBtn.setOnAction(e -> {
+            User u = userManager.getUserById(searchField.getText());
+            if (u != null) logArea.appendText(u + "\n" + bookingManager.getUserBookingReport(u.getUserId()));
+            else logArea.appendText("User not found\n");
         });
 
-        Button loadDataButton = new Button("Load Starter CSV");
-
-        loadDataButton.setOnAction(e -> {
-            eventManager.loadEventsFromCSV("events.csv");
-            logArea.appendText("Starter data loaded from CSV.\n");
+        searchEventBtn.setOnAction(e -> {
+            Event ev = eventManager.getEventById(searchField.getText());
+            if (ev != null) logArea.appendText(eventManager.getEventRosterReport(ev.getEventId()));
+            else logArea.appendText("Event not found\n");
         });
 
-        root.getChildren().add(1, new HBox(10, searchField, searchButton, loadDataButton));
+        // ================= SAVE / LOAD / CLEAR =================
+        Button saveBtn = new Button("Save");
+        Button loadBtn = new Button("Load");
+        Button clearBtn = new Button("Clear Data");
 
-        // ---------- WINDOW ----------
-
-        Button saveButton = new Button("Save Data");
-        Button loadButton = new Button("Load Data");
-
-        saveButton.setOnAction(e -> {
-            //FileManager.saveUsers(userManager.getAllUsers(), "users.csv");
-            //FileManager.saveBookings(bookingManager.getBookings(), "bookings.csv");
+        saveBtn.setOnAction(e -> {
+            FileManager.saveUsers(userManager.getAllUsers(), "users.csv");
+            FileManager.saveEvents(eventManager.getAllEvents(), "events.csv");
+            FileManager.saveBookings(bookingManager.getBookings(), "bookings.csv");
             logArea.appendText("Saved.\n");
         });
 
-        loadButton.setOnAction(e -> {
-            //FileManager.loadUsers("users.csv", userManager);
-            //FileManager.loadBookings("bookings.csv", bookingManager, eventManager);
+        loadBtn.setOnAction(e -> {
+            userManager = new UserManager();
+            eventManager = new EventManager();
+            bookingManager = new BookingManager(userManager, eventManager);
+
+            FileManager.loadUsers("users.csv", userManager);
+            FileManager.loadEvents("events.csv", eventManager);
+            FileManager.loadBookings("bookings.csv", bookingManager, eventManager);
+
+            bookingManager.setPromotionCallback(msg -> logArea.appendText(msg + "\n"));
+
             logArea.appendText("Loaded.\n");
         });
 
-        // ---------- REPORT SECTION ----------
+        clearBtn.setOnAction(e -> {
+            userManager = new UserManager();
+            eventManager = new EventManager();
+            bookingManager = new BookingManager(userManager, eventManager);
 
-        Label reportSectionLabel = new Label("System Reports");
-        TextField reportIdField = new TextField();
-        reportIdField.setPromptText("Enter User or Event ID");
+            bookingManager.setPromotionCallback(msg -> logArea.appendText(msg + "\n"));
 
-        Button btnUserBookings = new Button("View My Bookings");
-        Button btnEventRoster = new Button("View Event Roster");
-
-// Action for User Bookings
-        btnUserBookings.setOnAction(e -> {
-            String id = reportIdField.getText().trim();
-            if (id.isEmpty()) {
-                logArea.appendText("Error: Please enter a User ID.\n");
-            } else {
-                logArea.setText(bookingManager.getUserBookingReport(id));
-            }
+            logArea.clear();
+            logArea.appendText("All data cleared.\n");
         });
 
-// Action for Event Roster
-        btnEventRoster.setOnAction(e -> {
-            String id = reportIdField.getText().trim();
-            if (id.isEmpty()) {
-                logArea.appendText("Error: Please enter an Event ID.\n");
-            } else {
-                logArea.setText(eventManager.getEventRosterReport(id));
-            }
-        });
+        // ================= LOG AREA + SEARCH BELOW =================
+        root.getChildren().addAll(
+                grid,
+                new HBox(10, listUsers, listEvents),
+                new Label("Search"),
+                new HBox(10, searchField, searchUserBtn, searchEventBtn),
+                new Label("System Log"),
+                logArea,
+                new HBox(10, saveBtn, loadBtn, clearBtn)
+        );
 
-        HBox reportRow = new HBox(10, reportIdField, btnUserBookings, btnEventRoster);
-        root.getChildren().addAll(reportSectionLabel, reportRow);
-
-        root.getChildren().add(new HBox(10, saveButton, loadButton));
-
-        Scene scene = new Scene(root, 1000, 600);
-        stage.setTitle("Campus Event Booking System - Phase 1");
-        stage.setScene(scene);
+        stage.setScene(new Scene(root, 1100, 650));
+        stage.setTitle("Event System");
         stage.show();
     }
 

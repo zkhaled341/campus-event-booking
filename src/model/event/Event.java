@@ -36,7 +36,8 @@ public abstract class Event {
     public int getCapacity() { return capacity; }
     public List<String> getConfirmedUserIds() { return confirmedUserIds; }
     public Queue<String> getWaitlistUserIds() { return waitlistUserIds; }
-
+    public String getDateTime() { return dateTime; }
+    public String getLocation() { return location; }
 
     public void setStatus(String status) { this.status = status; }
     public void setTitle(String title) { this.title = title; }
