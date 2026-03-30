@@ -79,3 +79,14 @@ Step 1: Clone the Repository
 Step 2: Open Project in IntelliJ
 Step 3: Build the Project
 Step 4: Run the Program
+
+
+## Phase 2: Testing Suite
+The system includes a comprehensive JUnit 5 test suite to verify core business logic.
+
+### How to Run Tests
+1. Ensure **JUnit 5** is added to your project's build path.
+2. Navigate to the `test/` directory.
+3. Right-click `BookingManagerTest.java`.
+4. Select **Run 'BookingManagerTest'**.
+5. All 6 test cases (Capacity, Waitlists, Promotion, and Limits) should pass.
