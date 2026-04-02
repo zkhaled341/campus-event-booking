@@ -1,13 +1,13 @@
 package model.event;
-import model.booking.Booking;
 import java.util.*;
-import java.util.List;
-import java.util.ArrayList;
-import java.util.Queue;
-import java.util.LinkedList;
 
-
-
+/**
+ * Event (Abstract Parent Class)
+ * Demonstrates:
+ * 1. Abstraction: Cannot instantiate a generic 'Event', must be a specific type.
+ * 2. Encapsulation: Protected fields allow subclasses to access data.
+ * 3. Data Structures: Uses ArrayList for confirmed users and a Queue for the Waitlist.
+ */
 public abstract class Event {
     protected String eventId;
     protected String title;
@@ -16,9 +16,9 @@ public abstract class Event {
     protected int capacity;
     protected String status; // "Active" or "Cancelled"
 
+    // Collections to manage attendees
     protected List<String> confirmedUserIds = new ArrayList<>();
     protected Queue<String> waitlistUserIds = new LinkedList<>();
-
 
     public Event(String eventId, String title, String dateTime, String location, int capacity) {
         this.eventId = eventId;
@@ -26,10 +26,10 @@ public abstract class Event {
         this.dateTime = dateTime;
         this.location = location;
         this.capacity = capacity;
-        this.status = "Active";
+        this.status = "Active"; // Default status
     }
 
-    // Getters and Setters for logic
+    // --- ENCAPSULATION: Getters and Setters ---
     public String getEventId() { return eventId; }
     public String getTitle() { return title; }
     public String getStatus() { return status; }
@@ -45,6 +45,8 @@ public abstract class Event {
     public void setLocation(String loc) { this.location = loc; }
     public void setCapacity(int cap) { this.capacity = cap; }
 
+
+    //Polymorphism: Forces every subclass to define how it displays itself.
 
     @Override
     public abstract String toString();
